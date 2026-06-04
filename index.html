@@ -1,0 +1,139 @@
+HTML
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Honey Flow Final</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:linear-gradient(180deg,#fff6a0,#ffb300);
+    text-align:center;
+    color:#222;
+}
+
+h1{ margin:15px; }
+
+#honey{
+    font-size:28px;
+    font-weight:bold;
+}
+
+#bee{
+    font-size:110px;
+    user-select:none;
+    cursor:pointer;
+    transition:0.1s;
+}
+
+#bee:active{ transform:scale(0.9); }
+
+.panel{
+    background:white;
+    margin:10px;
+    padding:12px;
+    border-radius:15px;
+}
+
+button{
+    padding:10px;
+    margin:5px;
+    border:none;
+    border-radius:10px;
+    background:#222;
+    color:white;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🐝 HONEY FLOW FINAL</h1>
+
+<div id="honey">🍯 0</div>
+
+<div id="bee">🐝</div>
+
+<div class="panel">
+    <button onclick="buyClick()">Click +1</button>
+    <button onclick="buyAuto()">Auto Bee</button>
+</div>
+
+<div class="panel">
+    ⚡ Click: <span id="cp">1</span> |
+    🤖 Auto: <span id="ab">0</span>
+</div>
+
+<script>
+let honey = 0;
+let clickPower = 1;
+let autoBees = 0;
+
+// LOAD
+try{
+    let s = JSON.parse(localStorage.getItem("hf_final"));
+    if(s){
+        honey = s.honey || 0;
+        clickPower = s.clickPower || 1;
+        autoBees = s.autoBees || 0;
+    }
+}catch(e){}
+
+// SAVE
+function save(){
+    localStorage.setItem("hf_final", JSON.stringify({
+        honey, clickPower, autoBees
+    }));
+}
+
+// UPDATE
+function update(){
+    if(isNaN(honey)) honey = 0;
+
+    document.getElementById("honey").innerText = "🍯 " + Math.floor(honey);
+    document.getElementById("cp").innerText = clickPower;
+    document.getElementById("ab").innerText = autoBees;
+
+    save();
+}
+
+// CLICK
+document.getElementById("bee").onclick = function(){
+    honey += clickPower;
+    update();
+};
+
+// BUY CLICK
+function buyClick(){
+    let cost = 10 * clickPower;
+    if(honey >= cost){
+        honey -= cost;
+        clickPower++;
+        update();
+    }
+}
+
+// BUY AUTO
+function buyAuto(){
+    let cost = 50 * (autoBees + 1);
+    if(honey >= cost){
+        honey -= cost;
+        autoBees++;
+        update();
+    }
+}
+
+// LOOP
+setInterval(function(){
+    honey += autoBees;
+    update();
+}, 1000);
+
+update();
+</script>
+
+</body>
+</html>
